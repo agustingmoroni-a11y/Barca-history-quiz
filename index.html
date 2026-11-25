@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barça History Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071326;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:35px 15px;
+ background:linear-gradient(120deg,#092b65,#a50035);
+ border-bottom:3px solid #e6b84a;
+}
+h1{font-size:30px;margin:5px}
+.gold{color:#f5ca55}
+main{max-width:520px;margin:auto;padding:22px}
+.subtitle{color:#c6d2e5}
+.modes{display:grid;gap:15px;margin-top:25px}
+button{
+ border:0;border-radius:12px;padding:17px;
+ font-size:17px;font-weight:bold;cursor:pointer;
+}
+.easy{background:#17864d;color:white}
+.medium{background:#c58a22;color:white}
+.hard{background:#bd2945;color:white}
+.card{
+ background:#12233d;border:1px solid #314b70;
+ border-radius:18px;padding:23px;margin-top:20px;
+}
+input{
+ width:75px;padding:12px;border-radius:9px;
+ border:1px solid #8da5c5;background:#071326;
+ color:white;font-size:22px;text-align:center;
+}
+.primary{background:#1768d2;color:white;width:100%;margin-top:15px}
+.secondary{background:#31445f;color:white;width:100%;margin-top:10px}
+.hidden{display:none}
+#feedback{margin-top:15px;font-weight:bold}
+footer{color:#8193aa;font-size:12px;padding:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="gold">⚽ EL JUEGO DE LOS CULÉS ⚽</div>
+ <h1>BARÇA HISTORY QUIZ</h1>
+ <p>¿Cuánto sabes de la historia del Barça?</p>
+</header>
+
+<main>
+ <section id="home">
+  <h2>Elige tu dificultad</h2>
+  <p class="subtitle">Adivina los resultados de partidos históricos.</p>
+  <div class="modes">
+   <button class="easy" onclick="start('easy')">🟢 FÁCIL · 2024 – HOY</button>
+   <button class="medium" onclick="start('medium')">🟡 MEDIO · 2019 – HOY</button>
+   <button class="hard" onclick="start('hard')">🔴 DIFÍCIL · 2014 – HOY</button>
+  </div>
+ </section>
+
+ <section id="game" class="hidden">
+  <div class="card">
+   <p class="gold" id="progress"></p>
+   <h2 id="competition"></h2>
+   <p id="date" class="subtitle"></p>
+   <h2 id="teams"></h2>
+   <p>¿Cuál fue el resultado?</p>
+   <div>
+    <input id="homeScore" type="number" min="0" placeholder="0">
+    <span> - </span>
+    <input id="awayScore" type="number" min="0" placeholder="0">
+   </div>
+   <button id="check" class="primary" onclick="checkAnswer()">Comprobar resultado</button>
+   <div id="feedback"></div>
+   <button id="next" class="secondary hidden" onclick="nextQuestion()">Siguiente partido</button>
+  </div>
+  <p id="points">Puntos: 0</p>
+  <button class="secondary" onclick="goHome()">Volver al inicio</button>
+ </section>
+
+ <section id="end" class="hidden card">
+  <h2>¡Partida terminada!</h2>
+  <h1 class="gold" id="finalScore"></h1>
+  <p id="finalInfo"></p>
+  <button class="primary" onclick="goHome()">Volver a jugar</button>
+ </section>
+</main>
+
+<footer>Proyecto de aficionados · Barça History Quiz</footer>
+
+<script>
+const matches = [
+ {year:2017,date:"08/03/2017",competition:"Champions League",home:"Barcelona",away:"PSG",hs:6,as:1},
+ {year:2017,date:"23/04/2017",competition:"LaLiga",home:"Real Madrid",away:"Barcelona",hs:2,as:3},
+ {year:2019,date:"01/05/2019",competition:"Champions League",home:"Barcelona",away:"Liverpool",hs:3,as:0},
+ {year:2020,date:"14/08/2020",competition:"Champions League",home:"Barcelona",away:"Bayern Múnich",hs:2,as:8},
+ {year:2024,date:"10/04/2024",competition:"Champions League",home:"PSG",away:"Barcelona",hs:2,as:3},
+ {year:2024,date:"12/03/2024",competition:"Champions League",home:"Barcelona",away:"Napoli",hs:3,as:1}
+];
+
+let questions=[],index=0,score=0,answered=false;
+
+function start(level){
+ const minYear=level==="easy"?2024:level==="medium"?2019:2014;
+ questions=matches.filter(m=>m.year>=minYear)
+   .sort(()=>Math.random()-.5);
+ index=0;score=0;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("end").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+function showQuestion(){
+ if(index>=questions.length){finish();return}
+ const m=questions[index];answered=false;
+ document.getElementById("progress").textContent=
+ "PARTIDO "+(index+1)+" DE "+questions.length;
+ document.getElementById("competition").textContent=m.competition;
+ document.getElementById("date").textContent=m.date;
+ document.getElementById("teams").textContent=m.home+" vs "+m.away;
+ document.getElementById("homeScore").value="";
+ document.getElementById("awayScore").value="";
+ document.getElementById("homeScore").disabled=false;
+ document.getElementById("awayScore").disabled=false;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("check").classList.remove("hidden");
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("points").textContent="Puntos: "+score;
+}
+function checkAnswer(){
+ if(answered)return;
+ const h=document.getElementById("homeScore").value;
+ const a=document.getElementById("awayScore").value;
+ if(h===""||a===""){alert("Escribe los dos goles.");return}
+ const m=questions[index];
+ answered=true;
+ document.getElementById("homeScore").disabled=true;
+ document.getElementById("awayScore").disabled=true;
+ const correct=Number(h)===m.hs&&Number(a)===m.as;
+ if(correct){score+=10}
+ document.getElementById("feedback").textContent=
+ (correct?"¡CORRECTO! +10 puntos 🎉":"No era ese resultado.")+
+ " Resultado real: "+m.hs+" - "+m.as;
+ document.getElementById("check").classList.add("hidden");
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("points").textContent="Puntos: "+score;
+}
+function nextQuestion(){index++;showQuestion()}
+function finish(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("end").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=score+" puntos";
+ document.getElementById("finalInfo").textContent=
+ "Has completado "+questions.length+" partidos.";
+}
+function goHome(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("end").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
